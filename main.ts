@@ -29,16 +29,20 @@ cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 // (1-harbor, 2-cabin, 3-garden with the magnifier up, 4-complete).
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
-  // The repository carries each JPEG as a base64 text file beside where the
-  // image itself would sit (the push channel used is text-only); decode
-  // those back to the exact screenshot bytes. A plain .jpg, when present,
-  // is copied as-is.
+  // The repository carries each JPEG as a base64 text file in shots-data/
+  // (the push channel used is text-only); decode those back to the exact
+  // screenshot bytes. A plain .jpg in screenshots/, when present, wins.
   for (const name of readdirSync(join(here, 'screenshots')).sort()) {
-    if (name.endsWith('.jpg.b64')) {
-      const b64 = readFileSync(join(here, 'screenshots', name), 'utf8').trim();
-      writeFileSync(join(out, 'screenshots', name.slice(0, -4)), Buffer.from(b64, 'base64'));
-    } else if (name.endsWith('.jpg')) {
+    if (name.endsWith('.jpg')) {
       cpSync(join(here, 'screenshots', name), join(out, 'screenshots', name));
+    }
+  }
+}
+if (existsSync(join(here, 'shots-data'))) {
+  for (const name of readdirSync(join(here, 'shots-data')).sort()) {
+    if (name.endsWith('.jpg.b64') && !existsSync(join(out, 'screenshots', name.slice(0, -4)))) {
+      const b64 = readFileSync(join(here, 'shots-data', name), 'utf8').trim();
+      writeFileSync(join(out, 'screenshots', name.slice(0, -4)), Buffer.from(b64, 'base64'));
     }
   }
 }
