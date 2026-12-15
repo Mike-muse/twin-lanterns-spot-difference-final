@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twin Lanterns — Spot the Difference</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='32' rx='20' ry='26' fill='%23ff6b5e'/%3E%3Cellipse cx='32' cy='30' rx='9' ry='14' fill='%23ffe9a8'/%3E%3Crect x='24' y='2' width='16' height='7' rx='3' fill='%235b3a29'/%3E%3Crect x='24' y='55' width='16' height='7' rx='3' fill='%235b3a29'/%3E%3C/svg%3E">
+<meta name="description" content="Four hand-drawn scenes, 34 hidden differences. Compare the twins, chain your streak, and light every lantern.">
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #14102a;
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  #game {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Twin Lanterns, a spot-the-difference game. Click either picture where it differs from its twin. Arrow keys aim, Enter guesses, Z toggles the magnifier, H asks for a hint."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
