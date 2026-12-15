@@ -13,7 +13,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // The copy is byte-for-byte deterministic: two runs produce identical trees.
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -29,7 +29,18 @@ cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 // (1-harbor, 2-cabin, 3-garden with the magnifier up, 4-complete).
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+  // The repository carries each JPEG as a base64 text file beside where the
+  // image itself would sit (the push channel used is text-only); decode
+  // those back to the exact screenshot bytes. A plain .jpg, when present,
+  // is copied as-is.
+  for (const name of readdirSync(join(here, 'screenshots')).sort()) {
+    if (name.endsWith('.jpg.b64')) {
+      const b64 = readFileSync(join(here, 'screenshots', name), 'utf8').trim();
+      writeFileSync(join(out, 'screenshots', name.slice(0, -4)), Buffer.from(b64, 'base64'));
+    } else if (name.endsWith('.jpg')) {
+      cpSync(join(here, 'screenshots', name), join(out, 'screenshots', name));
+    }
+  }
 }
 
 // The scorer's caps, mirrored from the kit so a local run refuses exactly
